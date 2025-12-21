@@ -11,18 +11,20 @@ pub enum Token<'src> {
     Constant(ConstantType),
     StringLiteral(&'src str),
     Punctuator(&'src [u8]),
+    LineDirective { line: u32, filename: &'src str },
 }
 
 impl<'src> std::fmt::Display for Token<'src> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Token::Keyword(keyword_type) => write!(f, "{keyword_type}"),
-            Token::Identifier(s) => write!(f, "{s}"),
-            Token::Constant(constant_type) => write!(f, "{constant_type}"),
-            Token::StringLiteral(s) => write!(f, r#""{s}""#),
+            Token::Keyword(keyword_type) => write!(f, "{keyword_type} "),
+            Token::Identifier(s) => write!(f, "{s} "),
+            Token::Constant(constant_type) => write!(f, "{constant_type} "),
+            Token::StringLiteral(s) => write!(f, "\"{s}\" "),
             Token::Punctuator(p) => {
-                write!(f, "{}", str::from_utf8(p).map_err(|_| std::fmt::Error)?)
+                write!(f, "{} ", str::from_utf8(p).map_err(|_| std::fmt::Error)?)
             }
+            Token::LineDirective { line, filename } => write!(f, "\n# {line} \"{filename}\"\n"),
         }
     }
 }

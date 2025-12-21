@@ -23,27 +23,32 @@ fn main() -> Result<(), String> {
         let preprocessed = String::from_utf8(
             Command::new("gcc")
                 .arg("-E")
-                .arg("-P")
                 .arg(&input_file)
                 .output()
                 .expect("failed to run gcc preprocessor")
                 .stdout,
         )
         .unwrap();
+
+        let duplicated_directives = ["#ident", "#pragma", "#define", "#undef"];
         let preprocessed = preprocessed
             .lines()
-            .filter(|line| !line.trim_start().starts_with('#'))
+            .filter(|line| {
+                !duplicated_directives
+                    .iter()
+                    .any(|directive| line.starts_with(directive))
+            })
             .collect::<Vec<_>>()
             .join("\n");
 
         let (tokens, errors) = lexer().parse(&preprocessed).into_output_errors();
 
         if !errors.is_empty() {
-            display_errors(input_file, &preprocessed, errors);
+            display_errors(&input_file, &preprocessed, errors, tokens.as_ref());
+            return Err(format!("Failed to parse file '{}'", &input_file));
         } else if let Some(toks) = tokens {
             let output = toks.iter().fold(String::new(), |mut buf, (token, _)| {
                 buf.push_str(&token.to_string());
-                buf.push(' ');
                 buf
             });
 

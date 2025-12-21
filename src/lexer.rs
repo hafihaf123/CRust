@@ -258,6 +258,28 @@ fn comment<'src>() -> impl Parser<'src, &'src str, (), extra::Err<Rich<'src, cha
         .padded()
 }
 
+fn line_directive<'src>()
+-> impl Parser<'src, &'src str, Token<'src>, extra::Err<Rich<'src, char, Span>>> {
+    just("#")
+        .ignore_then(text::whitespace().at_least(1))
+        .ignore_then(text::digits(10).to_slice().validate(|s, e, emitter| {
+            u32::from_str(s).unwrap_or_else(|err| {
+                emitter.emit(Rich::custom(
+                    e.span(),
+                    format!("Failed to parse linemarker linenum from '{}': {}", s, err),
+                ));
+                0
+            })
+        }))
+        .then_ignore(text::whitespace().at_least(1))
+        .then_ignore(just('"'))
+        .then(none_of('"').repeated().to_slice())
+        .then_ignore(just('"'))
+        .then_ignore(none_of('\n').repeated())
+        .map(|(line, filename)| Token::LineDirective { line, filename })
+        .labelled("line directive")
+}
+
 pub fn lexer<'src>()
 -> impl Parser<'src, &'src str, Vec<Spanned<Token<'src>>>, extra::Err<Rich<'src, char, Span>>> {
     let constant = choice((
@@ -267,7 +289,13 @@ pub fn lexer<'src>()
     ))
     .labelled("constant");
 
-    let token = choice((identifier(), constant, punctuator(), string_literal()));
+    let token = choice((
+        line_directive(),
+        identifier(),
+        constant,
+        punctuator(),
+        string_literal(),
+    ));
 
     token
         .map_with(|tok, e| (tok, e.span()))
