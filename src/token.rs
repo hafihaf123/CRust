@@ -8,13 +8,13 @@ pub type Spanned<T> = (T, Span);
 pub enum Token<'src> {
     Keyword(KeywordType),
     Identifier(&'src str),
-    Constant(ConstantType),
+    Constant(Constant),
     StringLiteral(&'src str),
     Punctuator(&'src [u8]),
     LineDirective { line: u32, filename: &'src str },
 }
 
-impl<'src> std::fmt::Display for Token<'src> {
+impl std::fmt::Display for Token<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Token::Keyword(keyword_type) => write!(f, "{keyword_type} "),
@@ -183,18 +183,124 @@ impl FromStr for KeywordType {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum ConstantType {
-    Integer(u64),
-    Float(f64),
-    Character(u8),
+pub struct Constant {
+    specifier: ConstantSpecifier,
+    value: ConstantValue,
 }
 
-impl std::fmt::Display for ConstantType {
+impl Constant {
+    pub fn new(specifier: Option<&str>, value: ConstantValue) -> Self {
+        Self::with_specifier(specifier.unwrap_or_default().into(), value)
+    }
+
+    pub fn with_specifier(specifier: ConstantSpecifier, value: ConstantValue) -> Self {
+        Self { specifier, value }
+    }
+
+    pub fn specifier(&self) -> ConstantSpecifier {
+        self.specifier
+    }
+
+    pub fn value(&self) -> ConstantValue {
+        self.value
+    }
+}
+
+impl std::fmt::Display for Constant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}{}", self.value, self.specifier)
+    }
+}
+
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct ConstantSpecifier {
+    size: ConstantSize,
+    is_unsigned: bool,
+}
+
+impl ConstantSpecifier {
+    pub fn with_unsigned(mut self) -> Self {
+        self.is_unsigned = true;
+        self
+    }
+}
+
+#[derive(Copy, Clone, Debug, PartialEq)]
+enum ConstantSize {
+    None,
+    Long,
+    LongLong,
+    Float,
+}
+
+impl std::fmt::Display for ConstantSize {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ConstantType::Integer(i) => write!(f, "{i}"),
-            ConstantType::Float(n) => write!(f, "{n}"),
-            ConstantType::Character(c) => write!(f, "{c}"),
+            ConstantSize::None => write!(f, ""),
+            ConstantSize::Long => write!(f, "l"),
+            ConstantSize::LongLong => write!(f, "ll"),
+            ConstantSize::Float => write!(f, "f"),
+        }
+    }
+}
+
+impl From<&str> for ConstantSpecifier {
+    fn from(s: &str) -> Self {
+        match s.to_ascii_lowercase().as_str() {
+            "u" => Self {
+                size: ConstantSize::None,
+                is_unsigned: true,
+            },
+            "l" => Self {
+                size: ConstantSize::Long,
+                is_unsigned: false,
+            },
+            "ll" => Self {
+                size: ConstantSize::LongLong,
+                is_unsigned: false,
+            },
+            "f" => Self {
+                size: ConstantSize::Float,
+                is_unsigned: false,
+            },
+            "ul" | "lu" => Self {
+                size: ConstantSize::Long,
+                is_unsigned: true,
+            },
+            "ull" | "llu" => Self {
+                size: ConstantSize::LongLong,
+                is_unsigned: true,
+            },
+            _ => Self {
+                size: ConstantSize::None,
+                is_unsigned: false,
+            },
+        }
+    }
+}
+
+impl std::fmt::Display for ConstantSpecifier {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}{}",
+            self.size,
+            if self.is_unsigned { "u" } else { "" }
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ConstantValue {
+    Integer(u64),
+    Float(f64),
+}
+
+impl std::fmt::Display for ConstantValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ConstantValue::Integer(i) => write!(f, "{i}"),
+            ConstantValue::Float(n) => write!(f, "{:.1}", n),
         }
     }
 }

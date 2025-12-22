@@ -9,27 +9,6 @@ use std::str::FromStr;
 
 use crate::token::*;
 
-fn digits<'src>(
-    radix: u32,
-) -> impl Parser<'src, &'src str, &'src str, extra::Err<Rich<'src, char, Span>>> + Copy {
-    any()
-        .filter(move |c: &char| match radix {
-            16 => c.is_ascii_hexdigit(),
-            10 => c.is_ascii_digit(),
-            8 => ('0'..='7').contains(c),
-            _ => unimplemented!(),
-        })
-        .repeated()
-        .at_least(1)
-        .to_slice()
-        .labelled(match radix {
-            16 => "hexadecimal digits",
-            10 => "digits",
-            8 => "octal digits",
-            _ => unimplemented!(),
-        })
-}
-
 fn identifier<'src>()
 -> impl Parser<'src, &'src str, Token<'src>, extra::Err<Rich<'src, char, Span>>> {
     text::ascii::ident()
@@ -55,7 +34,7 @@ fn escape_sequence<'src>() -> impl Parser<'src, &'src str, u8, extra::Err<Rich<'
         .labelled("simple escape sequence");
 
     let hexadecimal_escape_sequence = just('x')
-        .ignore_then(digits(16))
+        .ignore_then(text::digits(16).to_slice())
         .validate(|s, e, emitter| {
             u8::from_str_radix(s, 16).unwrap_or_else(|err| {
                 emitter.emit(Rich::custom(
@@ -106,7 +85,7 @@ fn character_constant<'src>()
         .ignore_then(just('\''))
         .ignore_then(none_of("'\\\n").map(|c| c as u8).or(escape_sequence()))
         .then_ignore(just('\''))
-        .map(|c| Token::Constant(ConstantType::Character(c)))
+        .map(|c| Token::Constant(Constant::new(None, ConstantValue::Integer(c.into()))))
 }
 
 fn string_literal<'src>()
@@ -142,89 +121,109 @@ fn integer_constant<'src>()
         unsigned_suffix.then(long_suffix.or_not()).ignored(),
         long_suffix.then(unsigned_suffix.or_not()).ignored(),
     ))
+    .to_slice()
     .labelled("integer suffix")
     .or_not();
 
     choice((
-        just("0x").ignore_then(digits(16)).map(|s| (s, 16)),
-        just('0').ignore_then(digits(8)).map(|s| (s, 8)),
+        just("0x")
+            .ignore_then(text::digits(16).to_slice())
+            .map(|s| (s, 16)),
+        just('0')
+            .ignore_then(text::digits(8).to_slice())
+            .map(|s| (s, 8)),
         text::int(10).map(|s| (s, 10)), // the only place we actually want `text::int`
     ))
-    .then_ignore(integer_suffix)
-    .validate(|(s, radix), e, emitter| {
-        u64::from_str_radix(s, radix).unwrap_or_else(|_| {
+    .then(integer_suffix)
+    .validate(|((s, radix), suffix): ((_, _), Option<&str>), e, emitter| {
+        let val = u64::from_str_radix(s, radix).unwrap_or_else(|_| {
             emitter.emit(Rich::custom(
                 e.span(),
                 format!("Integer literal '{}' is too large for i64", s),
             ));
             0
-        })
+        });
+
+        let suffix = if radix != 10
+            && ((val > i32::MAX as u64 && val <= u32::MAX as u64) || (val > i64::MAX as u64))
+        {
+            ConstantSpecifier::from(suffix.unwrap_or_default()).with_unsigned()
+        } else {
+            suffix.unwrap_or_default().into()
+        };
+        (val, suffix)
     })
-    .map(|n| Token::Constant(ConstantType::Integer(n)))
+    .map(|(n, suffix)| Token::Constant(Constant::with_specifier(suffix, ConstantValue::Integer(n))))
 }
 
 fn floating_constant<'src>()
 -> impl Parser<'src, &'src str, Token<'src>, extra::Err<Rich<'src, char, Span>>> {
     let fractional_constant = |radix| {
         choice((
-            digits(radix)
+            text::digits(radix)
                 .or_not()
                 .then(just('.'))
-                .then(digits(radix))
+                .then(text::digits(radix))
                 .ignored(),
-            digits(radix).then(just('.')).ignored(),
+            text::digits(radix).then(just('.')).ignored(),
         ))
         .labelled("fractional constant")
     };
 
     let exponent_part = one_of("eE")
         .then(one_of("+-").or_not())
-        .then(digits(10))
+        .then(text::digits(10))
         .labelled("exponent part");
 
     let decimal_floating_constant = choice((
         fractional_constant(10)
             .then(exponent_part.or_not())
             .to_slice(),
-        digits(10).then(exponent_part).to_slice(),
+        text::digits(10).then(exponent_part).to_slice(),
     ))
-    .then_ignore(one_of("flFL").or_not())
-    .validate(|s: &str, e, emitter| {
-        f64::from_str(s).unwrap_or_else(|err| {
-            emitter.emit(Rich::custom(
-                e.span(),
-                format!("Failed to parse floating literal '{}': {}", s, err),
-            ));
-            0f64
-        })
+    .then(one_of("flFL").to_slice().or_not())
+    .validate(|(s, suffix), e, emitter| {
+        (
+            f64::from_str(s).unwrap_or_else(|err| {
+                emitter.emit(Rich::custom(
+                    e.span(),
+                    format!("Failed to parse floating literal '{}': {}", s, err),
+                ));
+                0f64
+            }),
+            suffix,
+        )
     })
-    .map(|f| Token::Constant(ConstantType::Float(f)));
+    .map(|(f, suffix)| Token::Constant(Constant::new(suffix, ConstantValue::Float(f))));
 
     let binary_exponent_part = one_of("pP")
         .then(one_of("+-").or_not())
-        .then(digits(10))
+        .then(text::digits(10))
         .labelled("binary exponent part");
 
     let hexadecimal_floating_constant = just("0x")
         .then(choice((
             fractional_constant(16).then(binary_exponent_part).ignored(),
-            digits(16).then(binary_exponent_part).ignored(),
+            text::digits(16).then(binary_exponent_part).ignored(),
         )))
         .to_slice()
-        .then_ignore(one_of("flFL").or_not())
-        .validate(|s, e, emitter| {
-            hexf_parse::parse_hexf64(s, false).unwrap_or_else(|err| {
-                emitter.emit(Rich::custom(
-                    e.span(),
-                    format!(
-                        "Failed to parse hexadecimal floating literal '{}': {}",
-                        s, err
-                    ),
-                ));
-                0f64
-            })
+        .then(one_of("flFL").to_slice().or_not())
+        .validate(|(s, suffix), e, emitter| {
+            (
+                hexf_parse::parse_hexf64(s, false).unwrap_or_else(|err| {
+                    emitter.emit(Rich::custom(
+                        e.span(),
+                        format!(
+                            "Failed to parse hexadecimal floating literal '{}': {}",
+                            s, err
+                        ),
+                    ));
+                    0f64
+                }),
+                suffix,
+            )
         })
-        .map(|f| Token::Constant(ConstantType::Float(f)));
+        .map(|(f, suffix)| Token::Constant(Constant::new(suffix, ConstantValue::Float(f))));
 
     choice((decimal_floating_constant, hexadecimal_floating_constant))
 }
