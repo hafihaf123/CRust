@@ -1,13 +1,8 @@
-mod args;
-mod error;
-mod lexer;
-pub mod token;
-
-use args::Cli;
 use chumsky::Parser;
 use clap::Parser as CliParser;
-use error::display_errors;
-use lexer::lexer;
+use crust::args::Cli;
+use crust::error::display_errors;
+use crust::lexer;
 use std::{
     fs::{File, OpenOptions},
     io::Write,

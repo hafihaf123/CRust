@@ -4,7 +4,7 @@ use std::str::FromStr;
 pub type Span = SimpleSpan;
 pub type Spanned<T> = (T, Span);
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Token<'src> {
     Keyword(KeywordType),
     Identifier(&'src str),
@@ -29,7 +29,7 @@ impl std::fmt::Display for Token<'_> {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum KeywordType {
     Auto,
     Break,
@@ -182,7 +182,7 @@ impl FromStr for KeywordType {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Constant {
     specifier: ConstantSpecifier,
     value: ConstantValue,
