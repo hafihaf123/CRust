@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.1.1](https://github.com/hafihaf123/CRust/compare/f341be37c222316b0878129999b3a66d10cf7e1e..v0.1.1) - 2026-12-16
+#### Bug Fixes
+- allow unused import clippy lints on unused pub exports - ([f341be3](https://github.com/hafihaf123/CRust/commit/f341be37c222316b0878129999b3a66d10cf7e1e)) - [@hafihaf123](https://github.com/hafihaf123)
+
+- - -
+
 ## [v0.1.0](https://github.com/hafihaf123/CRust/compare/2259a324453bc95bd5321feb8a8f9ad1e67dc8ae..v0.1.0) - 2026-12-16
 #### Features
 - add ctx module - ([9a4261f](https://github.com/hafihaf123/CRust/commit/9a4261feccf6fc2ea66f2a612bd07b0476807f3c)) - [@hafihaf123](https://github.com/hafihaf123)
