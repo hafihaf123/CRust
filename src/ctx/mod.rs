@@ -23,6 +23,9 @@ pub mod sym;
 
 pub use id::*;
 pub use index_vec::IndexVec;
+#[allow(unused_imports)]
 pub use interner::StringInterner;
+#[allow(unused_imports)]
 pub use source_map::*;
+#[allow(unused_imports)]
 pub use span::*;
