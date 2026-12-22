@@ -10,7 +10,7 @@ use crate::ctx::{FileId, HeaderId};
 /// Zero-width *point spans* (`start == end`) are valid and represent pure
 /// insertions (such as `#include` injection or hoisted temporaries) and EOF
 /// diagnostic positions.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ByteSpan {
     pub(super) file_id: FileId,
     pub(super) start: u32,
@@ -31,7 +31,7 @@ pub struct LineCol {
 /// Driven by `# <line> "<file>" <flags>` linemarkers from the C preprocessor.
 /// Used by `parse` to skip function bodies in included C headers and by `patch`
 /// to anchor `CRust` rewrites back onto View A lines.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SourceOrigin {
     /// Originated from an external `#include`d C header or a synthetic
     /// compiler pseudo-file (e.g., `<built-in>`).
@@ -70,6 +70,7 @@ impl SourceOrigin {
 }
 
 impl ByteSpan {
+    #[must_use]
     pub fn new(file_id: FileId, range: Range<u32>) -> Self {
         debug_assert!(range.start <= range.end);
         Self {
@@ -80,11 +81,13 @@ impl ByteSpan {
     }
 
     #[allow(clippy::cast_possible_truncation)]
+    #[must_use]
     pub fn from_usize(file_id: FileId, range: Range<usize>) -> Self {
         debug_assert!(range.start <= range.end && u32::try_from(range.end).is_ok());
         Self::new(file_id, range.start as u32..range.end as u32)
     }
 
+    #[must_use]
     pub fn point(file_id: FileId, offset: u32) -> Self {
         ByteSpan {
             file_id,
@@ -93,10 +96,12 @@ impl ByteSpan {
         }
     }
 
+    #[must_use]
     pub fn len(&self) -> u32 {
         self.end - self.start
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.start == self.end
     }
@@ -106,6 +111,7 @@ impl ByteSpan {
     /// # Panics
     ///
     /// Panics (ICE) if `self` and `other` belong to different [`FileId`]s.
+    #[must_use]
     pub fn merge(self, other: Self) -> Self {
         assert!(
             self.file_id == other.file_id,
@@ -118,26 +124,32 @@ impl ByteSpan {
         }
     }
 
+    #[must_use]
     pub fn overlaps(&self, other: Self) -> bool {
         self.file_id == other.file_id && other.start < self.end && other.end > self.start
     }
 
+    #[must_use]
     pub fn contains(&self, offset: u32) -> bool {
         offset >= self.start && offset < self.end
     }
 
+    #[must_use]
     pub fn range(&self) -> Range<usize> {
         self.start as usize..self.end as usize
     }
 
+    #[must_use]
     pub fn file_id(&self) -> FileId {
         self.file_id
     }
 
+    #[must_use]
     pub fn start(&self) -> u32 {
         self.start
     }
 
+    #[must_use]
     pub fn end(&self) -> u32 {
         self.end
     }
@@ -209,7 +221,7 @@ mod tests {
         let span_1 = ByteSpan::new(FileId(0), 1..2);
         let span_2 = ByteSpan::new(FileId(1), 2..4);
 
-        span_1.merge(span_2); // ICE
+        let _ = span_1.merge(span_2); // ICE
     }
 
     #[test]

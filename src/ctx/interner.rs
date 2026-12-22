@@ -19,6 +19,7 @@ pub struct StringInterner {
 impl StringInterner {
     /// Constructs a new [`StringInterner`], seeded by values from the [`sym`](crate::ctx::sym)
     /// module
+    #[must_use]
     pub fn new() -> Self {
         let capacity = SEED_TABLE.len();
         let strings = IndexVec::with_capacity(capacity);
@@ -45,6 +46,7 @@ impl StringInterner {
     /// its [`SymId`].
     ///
     /// If the symbol is not interned, returns [`Option::None`].
+    #[must_use]
     pub fn lookup(&self, text: &str) -> Option<SymId> {
         self.map.get(text).copied()
     }
@@ -64,14 +66,17 @@ impl StringInterner {
     /// # Panics
     ///
     /// Panics if the provided `id` is out of bounds for the `strings` vector of interned symbols.
+    #[must_use]
     pub fn resolve(&self, id: SymId) -> &str {
         &self.strings[id]
     }
 
+    #[must_use]
     pub fn len(&self) -> usize {
         self.strings.len()
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.strings.is_empty()
     }

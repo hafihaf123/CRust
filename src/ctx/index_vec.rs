@@ -123,14 +123,17 @@ impl<'a, I: Idx, T> IntoIterator for &'a mut IndexVec<I, T> {
 }
 
 impl<I: Idx, T> IndexVec<I, T> {
+    #[must_use]
     pub fn new() -> Self {
         Self(Vec::new(), PhantomData)
     }
 
+    #[must_use]
     pub fn with_capacity(capacity: usize) -> Self {
         Self(Vec::with_capacity(capacity), PhantomData)
     }
 
+    #[must_use]
     pub fn next_index(&self) -> I {
         I::from_usize(self.0.len())
     }
@@ -141,10 +144,12 @@ impl<I: Idx, T> IndexVec<I, T> {
         idx
     }
 
+    #[must_use]
     pub fn len(&self) -> usize {
         self.0.len()
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }

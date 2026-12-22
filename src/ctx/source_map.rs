@@ -134,6 +134,7 @@ impl SourceFile {
     ///
     /// Panics when `byte_offset` does not fall on a valid UTF-8 character boundary.
     #[allow(clippy::cast_possible_truncation)]
+    #[must_use]
     pub fn line_col(&self, byte_offset: u32) -> LineCol {
         if self.src.is_empty() {
             return LineCol { line: 1, col: 1 };
@@ -153,19 +154,23 @@ impl SourceFile {
         }
     }
 
+    #[must_use]
     pub fn display_path(&self) -> &Path {
         &self.display_path
     }
 
+    #[must_use]
     pub fn canonical_path(&self) -> Option<&Path> {
         self.canonical_path.as_deref()
     }
 
+    #[must_use]
     pub fn src(&self) -> &str {
         &self.src
     }
 
     #[allow(clippy::cast_possible_truncation)]
+    #[must_use]
     pub fn line_count(&self) -> u32 {
         self.line_starts.len() as u32
     }
@@ -180,14 +185,17 @@ impl HeaderInfo {
         }
     }
 
+    #[must_use]
     pub fn path(&self) -> &Path {
         &self.path
     }
 
+    #[must_use]
     pub fn is_system(&self) -> bool {
         self.is_system
     }
 
+    #[must_use]
     pub fn is_synthetic(&self) -> bool {
         self.is_synthetic
     }
@@ -225,6 +233,7 @@ impl Default for SourceMap {
 }
 
 impl SourceMap {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -389,6 +398,7 @@ impl SourceMap {
     /// Returns the View A [`ByteSpan`] of 1-based `line`, including trailing line endings.
     ///
     /// Returns `None` if `line == 0` or `line > file.line_count()`.
+    #[must_use]
     pub fn line_span_raw(&self, file_id: FileId, line: u32) -> Option<ByteSpan> {
         Some(ByteSpan::from_usize(
             file_id,
@@ -400,6 +410,7 @@ impl SourceMap {
     /// `\r\n` or `\n`.
     ///
     /// Returns `None` if `line == 0` or `line > file.line_count()`.
+    #[must_use]
     pub fn line_span_content(&self, file_id: FileId, line: u32) -> Option<ByteSpan> {
         Some(ByteSpan::from_usize(
             file_id,
@@ -410,10 +421,12 @@ impl SourceMap {
     /// Computes the 1-based line and column indices for the provided byte offset.
     ///
     /// For more information, see [`SourceFile::line_col`].
+    #[must_use]
     pub fn line_col(&self, file_id: FileId, byte_offset: u32) -> LineCol {
         self.files[file_id].line_col(byte_offset)
     }
 
+    #[must_use]
     pub fn slice(&self, span: ByteSpan) -> &str {
         &self.files[span.file_id].src[span.range()]
     }
@@ -468,6 +481,7 @@ impl SourceMap {
         }
     }
 
+    #[must_use]
     pub fn file(&self, id: FileId) -> &SourceFile {
         &self.files[id]
     }
@@ -480,6 +494,7 @@ impl SourceMap {
         self.files.iter_enumerated()
     }
 
+    #[must_use]
     pub fn header(&self, id: HeaderId) -> &HeaderInfo {
         &self.header_table.headers[id]
     }
