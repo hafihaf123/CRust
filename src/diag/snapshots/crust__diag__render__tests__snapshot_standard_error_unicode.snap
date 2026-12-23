@@ -1,0 +1,12 @@
+---
+source: src/diag/render.rs
+expression: rendered
+---
+error[CR0101]: malformed `import` directive
+  ╭▸ src/main.cr:1:18
+  │
+1 │ import "utils.cr"
+  │                  ━ expected `;` here
+  │
+  ├ note: CRust `import` directives must terminate with a semicolon
+  ╰ help: add `;` after the module path

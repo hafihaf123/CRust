@@ -1,0 +1,50 @@
+---
+source: src/diag/render.rs
+expression: "format!(\"=== warn_one ===\\n{}\\n\\n=== warn_two ===\\n{}\\n\\n=== mixed ===\\n{}\\n\\n=== zero_cap ===\\n{}\\n\\n=== notes_only ===\\n{}\",\nrenderer.render_bag(&warn_one), renderer.render_bag(&warn_two),\nrenderer.render_bag(&mixed), renderer.render_bag(&zero_cap),\nrenderer.render_bag(&notes_only),)"
+---
+=== warn_one ===
+warning: unused `a`
+ --> src/a.cr:1:5
+  |
+1 | int a = 1;
+  |     ^
+
+warning: 1 warning emitted
+
+=== warn_two ===
+warning: unused `a`
+ --> src/a.cr:1:5
+  |
+1 | int a = 1;
+  |     ^
+
+warning: unused `b`
+ --> src/a.cr:2:5
+  |
+2 | int b = 2;
+  |     ^
+
+warning: 2 warnings emitted
+
+=== mixed ===
+error: first error
+ --> src/a.cr:1:5
+  |
+1 | int a = 1;
+  |     ^ here
+
+error: second error
+ --> src/a.cr:2:5
+  |
+2 | int b = 2;
+  |     ^ here
+
+error: aborting due to 2 previous errors
+ |
+ = note: 2 additional errors suppressed
+
+=== zero_cap ===
+error: aborting due to 1 suppressed error
+
+=== notes_only ===
+note: informational only

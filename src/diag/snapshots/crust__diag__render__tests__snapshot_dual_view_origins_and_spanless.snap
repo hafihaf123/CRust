@@ -1,0 +1,30 @@
+---
+source: src/diag/render.rs
+expression: "format!(\"{}\\n\\n{}\\n\\n{}\\n\\n{}\", renderer.render_diagnostic(&crust_line),\nrenderer.render_diagnostic(&oob_origins),\nrenderer.render_diagnostic(&header_origins),\nrenderer.render_diagnostic(&spanless),)"
+---
+error: view B line-granular error
+ --> src/main.cr:2:1
+  |
+2 | int b = call();
+  | ^^^^^^^^^^^^^^^ whole View A line highlighted
+
+error: out-of-range View B origins
+--> src/main.cr
+ = note: line 0 fallback
+::: src/main.cr:99
+ = note: past-EOF fallback
+
+error: conflicting declaration with header
+ --> src/main.cr:2:9
+  |
+2 | int b = call();
+  |         ^^^^^^ incompatible call
+ ::: /usr/include/stdio.h:42
+  = note: previously declared in system header
+ ::: <built-in>
+  = note: compiler built-in origin
+
+error[CR0101]: circular module import detected
+ |
+ = note: cycle: `a.cr` -> `b.cr` -> `a.cr`
+ = help: extract shared types into a third module

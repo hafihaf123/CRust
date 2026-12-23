@@ -1,0 +1,19 @@
+---
+source: src/diag/render.rs
+expression: "format!(\"{}\\n\\n{}\\n\\n{}\", renderer.render_diagnostic(&d_no_nl),\nrenderer.render_diagnostic(&d_with_nl), renderer.render_diagnostic(&d_empty),)"
+---
+error: expected `;` at EOF (no newline)
+ --> src/no_nl.cr:1:10
+  |
+1 | int x = 1
+  |          ^ expected `;`
+
+error: expected `;` at EOF (after newline)
+ --> src/with_nl.cr:1:11
+  |
+1 | int x = 1
+  |          ^ expected `;`
+
+error: empty translation unit
+--> src/empty.cr
+ = note: file is empty

@@ -1,0 +1,19 @@
+---
+source: src/diag/render.rs
+expression: rendered
+---
+error: private `static` type leaked across module boundary
+ --> src/main.cr:1:18
+  |
+1 | int main(void) { struct Secret* s = make_secret(); }
+  |                  ^^^^^^^^^^^^^^^^ referenced here
+  |
+ ::: src/types.cr:1:1
+  |
+1 | static struct Secret { int k; };
+  | -------------------- declared private here
+  |
+ ::: src/api.cr:1:1
+  |
+1 | struct Secret* make_secret(void);
+  | -------------- exposed in public signature

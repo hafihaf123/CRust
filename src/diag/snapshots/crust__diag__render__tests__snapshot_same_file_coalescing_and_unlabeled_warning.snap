@@ -1,0 +1,18 @@
+---
+source: src/diag/render.rs
+expression: "format!(\"{}\\n\\n{}\", renderer.render_diagnostic(&coalesced),\nrenderer.render_diagnostic(&unlabeled),)"
+---
+error[CR0501]: CRust syntax expanded from a `#define` macro body
+ --> src/macro.cr:4:12
+  |
+1 | #define TRY(x) (x)?
+  |                ---- macro defined here
+...
+4 |     return TRY(get());
+  |            ^^^^^^^^^^ macro introduces `?`
+
+warning[CR0102]: unclosed `#pragma crust private` block
+ --> src/macro.cr:1:1
+  |
+1 | #define TRY(x) (x)?
+  | ^^^^^^^^^^^^^^^^^^^

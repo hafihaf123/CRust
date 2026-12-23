@@ -1,0 +1,18 @@
+---
+source: src/diag/render.rs
+expression: rendered
+---
+error: invalid `if` branch and ambiguous generic call
+ --> src/expr.cr:2:11
+  |
+2 |     if ok return get_opt();
+  |           ^^^^^^^^^^^^^^^^^ expected braced block
+  |
+help: wrap the branch body in braces
+  |
+2 |     if ok { return get_opt(); }
+  |           +                   +
+help: or add an explicit cast and turbofish
+  |
+2 |     if ok return (int)get_opt::<int>();
+  |                  +++++       +++++++

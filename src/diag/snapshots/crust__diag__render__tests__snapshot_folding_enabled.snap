@@ -1,0 +1,12 @@
+---
+source: src/diag/render.rs
+expression: rendered
+---
+error: mismatched types across function body
+  --> src/long.cr:1:1
+   |
+ 1 | int compute(int x) {
+   | ^^^^^^^^^^^ returns `int` here
+...
+10 |     return h;
+   |     --------- divergent return here

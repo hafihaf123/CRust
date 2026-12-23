@@ -1,0 +1,11 @@
+---
+source: src/diag/render.rs
+expression: rendered
+---
+error: unexpected identifier after UTF-8 comment
+ --> src/utf8.cr:1:44
+  |
+1 | int x = 1; /* poznámka čau, ľščťž 🦀 */ int bad_ident = x;
+  |                             -----           ^^^^^^^^^ aligned after diacritics & emoji
+  |                             |
+  |                             diacritics span
