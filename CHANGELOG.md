@@ -2,6 +2,17 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.2.0](https://github.com/hafihaf123/CRust/compare/8be1b119f4bf427890dc5e2622c733048c755d31..v0.2.0) - 2026-12-23
+#### Features
+- add diag module for diagnostic handling and rendering along with unit and snapshot tests and examples - ([020e1e3](https://github.com/hafihaf123/CRust/commit/020e1e345c88bf08364f1836926e736f4ed2e956)) - [@hafihaf123](https://github.com/hafihaf123)
+#### Bug Fixes
+- add must use annotations and derive hash for span - ([8be1b11](https://github.com/hafihaf123/CRust/commit/8be1b119f4bf427890dc5e2622c733048c755d31)) - [@hafihaf123](https://github.com/hafihaf123)
+#### Build system
+- add insta dev dependency for snapshot testing - ([de9690c](https://github.com/hafihaf123/CRust/commit/de9690c54b316db9f7f8dcf6b11a0e50bf0ac2f7)) - [@hafihaf123](https://github.com/hafihaf123)
+- add annotate-snippets dependency for diagnostic rendering - ([50b8da5](https://github.com/hafihaf123/CRust/commit/50b8da58cbfb1fa203eb4840c632415265daf8f7)) - [@hafihaf123](https://github.com/hafihaf123)
+
+- - -
+
 ## [v0.1.1](https://github.com/hafihaf123/CRust/compare/f341be37c222316b0878129999b3a66d10cf7e1e..v0.1.1) - 2026-12-16
 #### Bug Fixes
 - allow unused import clippy lints on unused pub exports - ([f341be3](https://github.com/hafihaf123/CRust/commit/f341be37c222316b0878129999b3a66d10cf7e1e)) - [@hafihaf123](https://github.com/hafihaf123)
