@@ -4,6 +4,7 @@ version = "0.1.1"
 edition = "2024"
 
 [dependencies]
+annotate-snippets = "0.12.18"
 rustc-hash = "2.1.4"
 
 [dev-dependencies]
