@@ -8,6 +8,7 @@ annotate-snippets = "0.12.18"
 rustc-hash = "2.1.4"
 
 [dev-dependencies]
+insta = "1.49.0"
 tempfile = "3.27.0"
 
 [lints.clippy]
